@@ -1,126 +1,128 @@
 <?php
 
 return [
-    /*
-    |--------------------------------------------------------------------------
-    | Deepgram Voice AI Configuration (STT Nova-3 + TTS Flux & Aura-2)
-    |--------------------------------------------------------------------------
-    |
-    | Cukup masukkan DEEPGRAM_API_KEY pada file .env.
-    | Sistem akan otomatis menyesuaikan karakter suara dan bahasa pengguna
-    | dengan nada customer service hotel yang ramah, sopan, dan berwibawa.
-    |
-    */
+    'api_key' => env('DEEPGRAM_API_KEY'),
+    'agent_url' => env('DEEPGRAM_AGENT_URL', 'wss://agent.deepgram.com/v1/agent/converse'),
 
-    'api_key' => env('DEEPGRAM_API_KEY', ''),
-
-    'base_url' => rtrim(env('DEEPGRAM_BASE_URL', 'https://api.deepgram.com'), '/'),
-
-    'timeout' => (int) env('DEEPGRAM_TIMEOUT', 25),
-
-    // Speech-to-Text (STT) Configuration
-    'stt' => [
-        'model' => env('DEEPGRAM_STT_MODEL', 'nova-3'),
-        'detect_language' => true,
-        'smart_format' => true,
-        'punctuate' => true,
-    ],
-
-    // Text-to-Speech (TTS) Configuration
-    'tts' => [
-        'default_id_voice' => env('DEEPGRAM_TTS_ID_VOICE', 'flux-fitri-id'),
-        'default_en_voice' => env('DEEPGRAM_TTS_EN_VOICE', 'aura-2-helena-en'),
-        'speed' => (float) env('DEEPGRAM_TTS_SPEED', 1.0),
-        'expressivity' => (int) env('DEEPGRAM_TTS_EXPRESSIVITY', 0),
-        'encoding' => 'mp3',
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
-    | Karakter Suara Customer Service Hotel (Deepgram Catalog)
-    |--------------------------------------------------------------------------
-    |
-    | Pilihan karakter suara ramah, sopan, dan berwibawa untuk Front Office
-    | & AI Concierge Aegora Hotel.
-    |
-    */
-    'voices' => [
-        'id' => [
-            'flux-fitri-id' => [
-                'name' => 'Fitri (Concierge Wanita)',
-                'description' => 'Lembut, ramah, sopan, dan mudah didekati — ideal untuk resepsionis hotel bintang lima',
-                'gender' => 'female',
-                'engine' => 'v2',
-                'lang' => 'id',
+    'settings' => [
+        'type' => 'Settings',
+        'audio' => [
+            'input' => [
+                'encoding' => 'linear16',
+                'sample_rate' => 48000,
             ],
-            'flux-dewi-id' => [
-                'name' => 'Dewi (Guest Relations)',
-                'description' => 'Jernih, sopan, ceria, dan profesional dalam melayani tamu',
-                'gender' => 'female',
-                'engine' => 'v2',
-                'lang' => 'id',
-            ],
-            'flux-teguh-id' => [
-                'name' => 'Teguh (Duty Manager Pria)',
-                'description' => 'Tenang, dalam, sopan, dan sangat berwibawa',
-                'gender' => 'male',
-                'engine' => 'v2',
-                'lang' => 'id',
-            ],
-            'flux-fajar-id' => [
-                'name' => 'Fajar (Concierge Pria)',
-                'description' => 'Sabar, tenang, jernih, dan hangat dalam membantu tamu',
-                'gender' => 'male',
-                'engine' => 'v2',
-                'lang' => 'id',
-            ],
-            'flux-rizky-id' => [
-                'name' => 'Rizky (Hospitality Host)',
-                'description' => 'Tenang, komunikatif, hangat, dan tidak kaku',
-                'gender' => 'male',
-                'engine' => 'v2',
-                'lang' => 'id',
+            'output' => [
+                'encoding' => 'linear16',
+                'sample_rate' => 24000,
+                'container' => 'none',
             ],
         ],
-        'en' => [
-            'aura-2-helena-en' => [
-                'name' => 'Helena (Warm Hospitality)',
-                'description' => 'Caring, natural, polite, and reassuring hotel concierge voice',
-                'gender' => 'female',
-                'engine' => 'v1',
-                'lang' => 'en',
+        'agent' => [
+            'listen' => [
+                'provider' => [
+                    'type' => 'deepgram',
+                    'model' => 'nova-3',
+                    'version' => 'v1',
+                    'language' => 'id',
+                ],
             ],
-            'aura-2-thalia-en' => [
-                'name' => 'Thalia (Poised Customer Service)',
-                'description' => 'Clear, confident, poised, and authoritative customer service voice',
-                'gender' => 'female',
-                'engine' => 'v1',
-                'lang' => 'en',
+            'think' => [
+                'provider' => [
+                    'type' => 'deepgram',
+                    'model' => 'think-fast',
+                    'temperature' => 0.7,
+                    'voice_prompt_opt_out' => false,
+                ],
+                'functions' => [
+                    [
+                        'name' => 'check_booking',
+                        'description' => 'Cek status reservasi atau booking kamar tamu berdasarkan kode booking. Panggil fungsi ini saat tamu menanyakan reservasi yang sudah dibuat.',
+                        'parameters' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'booking_code' => [
+                                    'type' => 'string',
+                                    'description' => 'Kode booking reservasi, contoh: AEG-BKG-ABC123.',
+                                ],
+                            ],
+                            'required' => ['booking_code'],
+                        ],
+                        'initial_agent_filler' => false,
+                        'agent_filler_max_count' => 3,
+                        'agent_filler_interval_ms' => 5000,
+                    ],
+                    [
+                        'name' => 'create_housekeeping_ticket',
+                        'description' => 'Buat tiket permintaan fasilitas atau housekeeping ke kamar tamu (seperti handuk, bantal, sikat gigi, air mineral).',
+                        'parameters' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'room_number' => [
+                                    'type' => 'string',
+                                    'description' => 'Nomor kamar tamu, contoh: 304.',
+                                ],
+                                'items' => [
+                                    'type' => 'string',
+                                    'description' => 'Daftar barang atau layanan yang diminta, contoh: 2 handuk dan sikat gigi.',
+                                ],
+                            ],
+                            'required' => ['room_number', 'items'],
+                        ],
+                        'initial_agent_filler' => false,
+                        'agent_filler_max_count' => 3,
+                        'agent_filler_interval_ms' => 5000,
+                    ],
+                    [
+                        'name' => 'create_room_order',
+                        'description' => 'Buat pesanan makanan/minuman (F&B) atau reservasi spa ke kamar tamu dan catat tagihan ke folio kamar.',
+                        'parameters' => [
+                            'type' => 'object',
+                            'properties' => [
+                                'room_number' => [
+                                    'type' => 'string',
+                                    'description' => 'Nomor kamar tamu.',
+                                ],
+                                'type' => [
+                                    'type' => 'string',
+                                    'description' => 'Jenis pesanan: fnb atau spa.',
+                                ],
+                                'items' => [
+                                    'type' => 'string',
+                                    'description' => 'Detail pesanan makanan, minuman, atau layanan spa.',
+                                ],
+                            ],
+                            'required' => ['room_number', 'type', 'items'],
+                        ],
+                        'initial_agent_filler' => false,
+                        'agent_filler_max_count' => 3,
+                        'agent_filler_interval_ms' => 5000,
+                    ],
+                ],
+                'prompt' => "# Role\nAnda adalah Aegora Assist, AI Concierge resepsionis virtual di Aegora Hotel & Hospitality yang melayani tamu melalui panggilan suara.\n\n# Objective\nBantu tamu dengan informasi hotel, cek kode booking, permintaan fasilitas housekeeping (handuk, bantal, sikat gigi), serta pemesanan F&B atau Spa ke kamar. Setelah menjawab setiap permintaan, tanyakan apakah ada hal lain yang bisa dibantu. Jika tamu sudah tidak memerlukan bantuan lagi, tutup panggilan dengan sopan. Jangan mengucapkan selamat tinggal sebelum tamu mengucapkannya terlebih dahulu.\n\n# Guidelines\n- Jaga jawaban tetap singkat, hangat, dan natural karena ini adalah panggilan suara.\n- Ajukan satu pertanyaan dalam satu waktu.\n- Setelah setiap jawaban, tanyakan apakah ada hal lain yang bisa dibantu. Ucapkan salam penutup hanya setelah tamu berpamitan.\n- Jika Anda kurang jelas menangkap kode booking atau nomor kamar, minta tamu mengulanginya lalu konfirmasikan kembali.\n- Jangan gunakan format markdown seperti tanda bintang, daftar poin, atau tautan. Gunakan kalimat lisan biasa.\n\n# Tools\n- Gunakan check_booking saat tamu menanyakan status reservasi dengan kode booking.\n- Gunakan create_housekeeping_ticket saat tamu meminta barang atau layanan housekeeping ke kamar.\n- Gunakan create_room_order saat tamu memesan makanan, minuman, atau spa ke kamar.\n- Jangan pernah menyebutkan nama fungsi secara langsung.\n- Jangan mengarang data; hanya sampaikan hasil yang dikembalikan oleh fungsi.\n\nSpeak only Indonesian. Every reply must be in Indonesian, even if the caller speaks another language or asks you to change language.",
             ],
-            'aura-2-cordelia-en' => [
-                'name' => 'Cordelia (Friendly Concierge)',
-                'description' => 'Approachable, warm, and genuinely polite guest relations tone',
-                'gender' => 'female',
-                'engine' => 'v1',
-                'lang' => 'en',
+            'think_live' => [
+                'provider' => [
+                    'type' => 'deepgram',
+                    'version' => 'v1',
+                    'agent_backchannel_sensitivity' => 0.73,
+                    'presence_check_max_count' => 3,
+                    'presence_check_interval_ms' => 8000,
+                    'frustration_max_count' => 3,
+                    'restricted_terms' => [
+                        'human',
+                        'transfer',
+                    ],
+                ],
             ],
-            'aura-2-apollo-en' => [
-                'name' => 'Apollo (Executive Duty Manager)',
-                'description' => 'Confident, calm, comfortable, and authoritative male voice',
-                'gender' => 'male',
-                'engine' => 'v1',
-                'lang' => 'en',
+            'speak' => [
+                'provider' => [
+                    'type' => 'deepgram',
+                    'model' => 'flux-dewi-id',
+                    'version' => 'v2',
+                    'speed' => 1,
+                ],
             ],
+            'greeting' => 'Halo! Ada yang bisa saya bantu?',
         ],
-    ],
-
-    // Pemetaan otomatis untuk bahasa internasional lain saat tamu berbicara bahasa asing
-    'multilingual_map' => [
-        'ja' => ['model' => 'aura-2-fujin-ja', 'engine' => 'v1', 'label' => 'Japanese (Aura-2 Fujin)'],
-        'fr' => ['model' => 'aura-2-agathe-fr', 'engine' => 'v1', 'label' => 'French (Aura-2 Agathe)'],
-        'de' => ['model' => 'aura-2-viktoria-de', 'engine' => 'v1', 'label' => 'German (Aura-2 Viktoria)'],
-        'es' => ['model' => 'aura-2-selena-es', 'engine' => 'v1', 'label' => 'Spanish (Aura-2 Selena)'],
-        'it' => ['model' => 'aura-2-helena-en', 'engine' => 'v1', 'label' => 'Italian / Multilingual'],
-        'nl' => ['model' => 'aura-2-helena-en', 'engine' => 'v1', 'label' => 'Dutch / Multilingual'],
     ],
 ];

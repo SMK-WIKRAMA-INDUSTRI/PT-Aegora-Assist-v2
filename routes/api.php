@@ -21,3 +21,8 @@ Route::middleware(['web'])->prefix('voice')->group(function () {
     Route::post('/transcribe', [VoiceController::class, 'transcribe']);
     Route::post('/converse', [VoiceController::class, 'converse']);
 });
+
+Route::middleware(['web'])->prefix('voice')->group(function () {
+    Route::get('/settings', [VoiceController::class, 'settings']);
+    Route::post('/function-call', [VoiceController::class, 'handleFunctionCall']);
+});
