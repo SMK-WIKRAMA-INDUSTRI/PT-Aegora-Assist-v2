@@ -483,6 +483,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     case 'ConversationText':
                         if (msg.content) {
                             transcriptEl.textContent = msg.role === 'user' ? `"${msg.content}"` : msg.content;
+                            const isUserBooking = msg.role === 'user' && /(booking|pesan|reservasi|book)\s*(kamar|hotel|room|suite)/i.test(msg.content);
+                            const isAssistantBooking = msg.role === 'assistant' && /(formulir reservasi|formulir booking|sudah saya buka|sudah dibuka)/i.test(msg.content);
+                            if ((isUserBooking || isAssistantBooking) && typeof window.aegoraOpenBookingModal === 'function') {
+                                window.aegoraOpenBookingModal();
+                            }
                         }
                         break;
 
@@ -550,6 +555,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     parsedArgs = typeof fn.arguments === 'string' ? JSON.parse(fn.arguments) : (fn.arguments || {});
                 } catch {}
 
+                if (fnName === 'open_booking_form' && typeof window.aegoraOpenBookingModal === 'function') {
+                    window.aegoraOpenBookingModal();
+                }
+
                 let resultPayload = { error: 'Execution failed' };
                 try {
                     const res = await window.axios.post('/api/voice/function-call', {
@@ -558,6 +567,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         session_id: sessionId,
                     });
                     resultPayload = res.data?.result || res.data;
+
+                    if ((fnName === 'open_booking_form' || resultPayload?.ui_action === 'open_booking_modal') && typeof window.aegoraOpenBookingModal === 'function') {
+                        window.aegoraOpenBookingModal();
+                    }
                 } catch (err) {
                     resultPayload = { error: err?.message || 'Function call error' };
                 }
@@ -591,6 +604,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const assistantData = event.detail;
             const rawContent = assistantData?.content || '';
             const cleanContent = stripMarkdown(rawContent);
+
+            if (assistantData?.special_action?.type === 'booking_form' && typeof window.aegoraOpenBookingModal === 'function') {
+                window.aegoraOpenBookingModal();
+            }
 
             transcriptEl.textContent = cleanContent;
             speakReply(cleanContent);

@@ -602,6 +602,7 @@ document.addEventListener('DOMContentLoaded', () => {
             updateBookingSummary();
         }
     };
+    window.aegoraOpenBookingModal = openBookingModal;
 
     const closeBookingModal = () => {
         if (bookingModal) bookingModal.classList.add('hidden');
@@ -778,6 +779,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (urlSessionId) {
         loadSessionHistory(urlSessionId);
+    }
+
+    const urlPrompt = urlParams.get('prompt');
+    if (urlPrompt && chatInput) {
+        chatInput.value = urlPrompt;
+        chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+        chatInput.focus();
     }
 
     // New Chat Button Handler

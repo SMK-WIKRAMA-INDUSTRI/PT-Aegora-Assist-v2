@@ -21,7 +21,10 @@
         <div class="flex items-center gap-1.5 sm:gap-2.5">
             <!-- Beranda Link -->
             <a href="{{ route('landing') }}" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-stone-700 text-xs font-semibold hover:bg-[#EFE7D4] transition border border-transparent hover:border-[#DFCFA8]">
-                <span>🏠 Beranda</span>
+                <svg class="w-3.5 h-3.5 text-[#571724]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                </svg>
+                <span>Beranda</span>
             </a>
 
             <!-- Hubungi Staf -->
@@ -40,8 +43,10 @@
 
             @auth
                 <!-- User Profile & Riwayat Chat -->
-                <a href="{{ route('profile') }}" title="Profil & Riwayat Percakapan" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F5EAD4] border border-[#DFCFA8] text-[#571724] hover:bg-[#ECE0C6] transition">
-                    <span>👤</span>
+                <a href="{{ route('profile') }}" title="Profil & Riwayat Percakapan" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#F5EAD4] border border-[#DFCFA8] text-[#571724] hover:bg-[#ECE0C6] transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
                     <span class="max-w-[80px] sm:max-w-[120px] truncate">{{ Auth::user()->name }}</span>
                 </a>
             @else

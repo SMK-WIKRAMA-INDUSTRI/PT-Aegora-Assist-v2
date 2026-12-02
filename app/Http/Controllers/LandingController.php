@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\HotelSetting;
-use Illuminate\Http\Request;
 
 class LandingController extends Controller
 {

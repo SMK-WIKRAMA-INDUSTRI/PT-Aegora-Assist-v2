@@ -122,7 +122,7 @@ class UserAuthAndHistoryTest extends TestCase
             'role' => 'user',
         ]);
 
-        $response = $this->actingAs($user)->post('/profile', [
+        $response = $this->actingAs($user)->put('/profile', [
             'name' => 'Nama Baru Hendra',
             'phone' => '0822222222',
             'email' => 'baru@example.com',

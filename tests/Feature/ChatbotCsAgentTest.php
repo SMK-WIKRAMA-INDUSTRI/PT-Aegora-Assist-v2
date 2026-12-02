@@ -23,7 +23,11 @@ class ChatbotCsAgentTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Aegora Assist');
         $response->assertSee('Coba Concierge Live');
-        $response->assertSee('Portal Staff');
+        $response->assertSee('Fasilitas &amp; Dining', false);
+        $response->assertSee('The Verandah Restaurant');
+        $response->assertSee('Aegora Spa &amp; Wellness', false);
+        $response->assertDontSee('Integrasi PMS');
+        $response->assertDontSee('Login Portal Staff');
     }
 
     public function test_chat_page_loads_successfully(): void

@@ -7,7 +7,7 @@ use App\Http\Controllers\LandingController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
-// 1. Luxury Landing Page (Hotel Showcase & Investor Ready)
+// 1. Luxury Landing Page
 Route::get('/', [LandingController::class, 'index'])->name('landing');
 
 // 2. Authentication (User / Guest & Staff)
@@ -21,7 +21,7 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/chat', [ChatController::class, 'index'])->name('chat');
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile');
-    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::match(['put', 'patch', 'post'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
 });
 
 // 4. Hotel Operations & Management Dashboard (Staff & Admin Only)

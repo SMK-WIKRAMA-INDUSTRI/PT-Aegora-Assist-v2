@@ -33,7 +33,7 @@
                 @include('components.chat-bubble', [
                     'role' => 'assistant',
                     'time' => now()->format('H:i') . ' WIB',
-                    'content' => "Halo! Selamat datang di **Aegora Hotel & Hospitality** 🌿\n\nSaya **Aegora Assist**, AI Concierge pribadi Anda yang siaga melayani kebutuhan Anda 24/7:\n• 🧹 **Fasilitas Kamar:** Ketik contoh: *'Minta 2 handuk dan sikat gigi ke kamar 304'*\n• 🍽️ **Restoran & Spa:** Ketik contoh: *'Pesan Nasi Goreng ke kamar 201'* (Tagihan otomatis masuk ke folio kamar)\n• 🛎️ **Pemesanan Kamar:** Ketik *'Pesan Kamar'* untuk mengisi formulir reservasi instan\n• 📑 **Upload PDF:** Unggah voucher/dokumen reservasi via tombol lampiran di bawah.\n\nAda yang dapat kami bantu untuk kenyamanan Anda hari ini?",
+                    'content' => "Halo! Selamat datang di **Aegora Hotel & Hospitality**\n\nSaya **Aegora Assist**, AI Concierge pribadi Anda yang siaga melayani kebutuhan Anda 24/7:\n• **Fasilitas Kamar:** Ketik contoh: *'Minta 2 handuk dan sikat gigi ke kamar 304'*\n• **Restoran & Spa:** Ketik contoh: *'Pesan Nasi Goreng ke kamar 201'* (Tagihan otomatis masuk ke folio kamar)\n• **Pemesanan Kamar:** Ketik *'Pesan Kamar'* untuk mengisi formulir reservasi instan\n• **Upload PDF:** Unggah voucher/dokumen reservasi via tombol lampiran di bawah.\n\nAda yang dapat kami bantu untuk kenyamanan Anda hari ini?",
                 ])
             </div>
 
@@ -71,12 +71,14 @@
     <input type="file" id="pdf-file-input" accept="application/pdf" class="hidden">
 
     <!-- Interactive Room Booking Modal -->
-    <div id="booking-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="booking-modal" class="hidden fixed inset-0 z-[10000] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-[#FBF8F1] border border-[#E5DAC4] rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-[#E9DFCE] pb-3">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-[#571724] text-amber-200 flex items-center justify-center font-bold text-lg">
-                        🛎️
+                    <div class="w-10 h-10 rounded-xl bg-[#571724] text-amber-200 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
                     </div>
                     <div>
                         <h3 class="font-serif text-lg font-bold text-[#3B121C]">Formulir Reservasi Kamar</h3>
